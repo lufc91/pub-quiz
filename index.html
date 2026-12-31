@@ -93,13 +93,15 @@ const all = rounds.flatMap((r,i)=>r.qs.map(q=>({...q,r:i})));
 const N = all.length, L = 'ABCD', app = document.getElementById('app');
 let s = {view:'home', i:0, picks:[], shown:false}, timer;
 
-const sign = `<svg viewBox="0 0 400 440" role="img" aria-label="A hanging pub sign with a stylized orange W on a blue background">
+const sign = `<svg viewBox="0 0 400 440" role="img" aria-label="A hanging pub sign showing a pint of beer with a foamy head">
 <path d="M20 34h360" stroke="#06223f" stroke-width="14" stroke-linecap="round"/>
 <path d="M120 38v42M280 38v42" stroke="#06223f" stroke-width="6"/>
 <path d="M60 92q140-34 280 0v250q0 74-140 92Q60 416 60 342z" fill="#073b73" transform="translate(9 6)"/>
 <path d="M60 92q140-34 280 0v250q0 74-140 92Q60 416 60 342z" fill="#fff"/>
 <path d="M74 104q126-28 252 0v236q0 62-126 79Q74 402 74 340z" fill="#0b5cad"/>
-<g fill="none" stroke="#ff9a1f" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"><path d="M112 222l40 112 48-98 48 98 40-112"/><path d="M134 178q66-56 132 0"/></g></svg>`;
+<path d="M138 172h124l-17 184q-1 12-13 12h-64q-12 0-13-12z" fill="#ff9a1f"/>
+<path d="M166 214l10 116" stroke="#ffd08a" stroke-width="11" stroke-linecap="round"/>
+<g fill="#fff"><rect x="130" y="150" width="140" height="38" rx="19"/><circle cx="152" cy="152" r="22"/><circle cx="184" cy="140" r="26"/><circle cx="220" cy="142" r="25"/><circle cx="250" cy="154" r="20"/></g></svg>`;
 
 const right = () => all.filter((q,i)=>s.picks[i]===q.a).length;
 const head = () => `<div class="top"><span>${rounds[all[s.i].r].name}</span><span>${s.i+1} of ${N}</span></div><div class="bar"><i style="width:${(s.i+1)/N*100}%"></i></div>`;
