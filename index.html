@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Office pub quiz</title>
+<meta name="claude:search" content="A 25-question multiple-choice pub quiz in five rounds: American history and places, science, screen and music, food, and sports and the wider world. Players answer on their own and get a score with explanations, or a host shows questions on a big screen and reveals answers. Blue page with orange buttons and a hanging pub sign. Also called trivia night, team trivia or a quiz game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Figtree:wght@400;600;800&display=swap">
+<style>
+:root{--blue:#0b5cad;--deep:#073b73;--ink:#06223f;--paper:#fff;--orange:#ff9a1f;--ok:#146c43}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:#fff;color-scheme:light;font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;max-width:1040px;margin:auto;padding:24px max(16px,4vw);display:flex;flex-direction:column;justify-content:center}
+h1,h2{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(24px,4vw,38px)}
+h3{margin:0 0 4px;font-size:18px}
+p{margin:0}
+button{font:800 17px/1.3 Figtree,system-ui,sans-serif;min-height:48px;padding:12px 22px;border:0;border-radius:10px;cursor:pointer;background:var(--orange);color:var(--ink)}
+button.alt{background:var(--deep);color:#fff}
+button:disabled{cursor:default}
+button:focus-visible,h1:focus-visible,h2:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus:not(:focus-visible),h2:focus:not(:focus-visible){outline:0}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,5vw,64px);align-items:center}
+.home svg{width:100%;max-height:78vh}
+.home p{margin:16px 0 24px;max-width:40ch}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.top{display:flex;justify-content:space-between;gap:16px;font-weight:600;margin-bottom:10px}
+.bar{height:8px;border-radius:4px;background:var(--deep);margin-bottom:20px}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--orange)}
+.card{background:var(--paper);color:var(--ink);border-radius:18px;padding:clamp(20px,4vw,44px);box-shadow:0 10px 0 var(--deep)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;background:#e3eefa;color:var(--ink);min-height:64px;font-weight:600;font-size:18px}
+.opt b{font-family:"Alfa Slab One",serif;font-weight:400;color:var(--blue)}
+.opt em{margin-left:auto;font-style:normal;font-size:14px;font-weight:800}
+button.opt:not(:disabled):hover{background:var(--orange)}
+.opt:focus-visible{outline-color:var(--ink)}
+.right,.right b{background:var(--ok);color:#fff}
+.wrong{background:var(--ink);color:#fff}.wrong b{color:#fff}
+.note{margin-top:20px;min-height:52px}
+.foot{margin-top:28px;justify-content:space-between}
+.host .opt{font-size:clamp(18px,2.6vw,26px)}
+#clock{font:400 24px "Alfa Slab One",serif;min-width:2.2em;text-align:center}
+.score{font:400 clamp(64px,14vw,120px)/1 "Alfa Slab One",serif;color:var(--blue)}
+.rounds{margin:24px 0;display:grid;gap:12px}
+.rounds .bar{margin:4px 0 0;background:#cfe0f3}.rounds .bar i{background:var(--blue)}
+.rounds div>span{display:flex;justify-content:space-between;font-weight:600}
+.miss{padding:14px 0;border-top:1px solid #c3d6ec}
+@media(max-width:640px){.opts{grid-template-columns:minmax(0,1fr)}.home{grid-template-columns:minmax(0,1fr)}.home svg{max-height:38vh}main{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+// a = index of the correct option
+const rounds = [
+ {name:'American history and places', qs:[
+  {q:'Which U.S. state shares a land border with exactly one other state?', o:['Florida','Washington','Maine','Rhode Island'], a:2, n:'Maine touches only New Hampshire. Its other land borders are with Canada.'},
+  {q:'In what year did the United States agree to buy Alaska from Russia?', o:['1803','1867','1898','1912'], a:1, n:'The price was $7.2 million, or about two cents an acre.'},
+  {q:'Whose portrait is on the $50 bill?', o:['Ulysses S. Grant','Benjamin Franklin','Andrew Jackson','Alexander Hamilton'], a:0, n:'Jackson is on the $20, Hamilton the $10 and Franklin the $100.'},
+  {q:'What is the deepest lake in the United States?', o:['Lake Superior','Lake Tahoe','Lake Michigan','Crater Lake'], a:3, n:'Crater Lake in Oregon is 1,943 feet deep. It fills a collapsed volcano.'},
+  {q:'How many amendments does the U.S. Constitution have?', o:['21','25','27','33'], a:2, n:'The 27th, on congressional pay, was proposed in 1789 and ratified in 1992.'}]},
+ {name:'Science and nature', qs:[
+  {q:'Which planet in our solar system has the hottest surface?', o:['Mercury','Venus','Mars','Jupiter'], a:1, n:'Its thick carbon dioxide atmosphere traps heat, keeping it at around 870°F.'},
+  {q:'Which element has the chemical symbol W?', o:['Tungsten','Tin','Titanium','Zinc'], a:0, n:'The W comes from wolfram, another name for tungsten.'},
+  {q:'How many hearts does an octopus have?', o:['One','Two','Eight','Three'], a:3, n:'Two pump blood through the gills and one serves the rest of the body.'},
+  {q:'What is the hardest substance in the human body?', o:['Thigh bone','Fingernail','Tooth enamel','Cartilage'], a:2, n:'Enamel is about 96% mineral, a higher share than bone.'},
+  {q:'Which gas makes up about 78% of Earth’s atmosphere?', o:['Oxygen','Nitrogen','Carbon dioxide','Argon'], a:1, n:'Oxygen is second at about 21%.'}]},
+ {name:'Screen, stage and music', qs:[
+  {q:'What was Walt Disney’s first full-length animated feature film?', o:['Pinocchio','Fantasia','Bambi','Snow White and the Seven Dwarfs'], a:3, n:'It premiered in December 1937. Pinocchio followed in 1940.'},
+  {q:'In the U.S. version of “The Office,” which Pennsylvania city is home to the main Dunder Mifflin branch?', o:['Scranton','Allentown','Pittsburgh','Harrisburg'], a:0, n:'The real city appears in the opening credits.'},
+  {q:'Who wrote “I Will Always Love You,” a huge 1992 hit for Whitney Houston?', o:['Carole King','Dolly Parton','Diane Warren','Stevie Nicks'], a:1, n:'Parton released her own version in 1974.'},
+  {q:'Who composed the scores for “Jaws,” “Star Wars” and “Jurassic Park”?', o:['Hans Zimmer','Danny Elfman','John Williams','James Horner'], a:2, n:'Jaws and Star Wars both won him Academy Awards.'},
+  {q:'Dorothy’s slippers are ruby in the 1939 film. What color are her magic shoes in the original book?', o:['Silver','Gold','Emerald','White'], a:0, n:'The film switched to ruby to show off Technicolor.'}]},
+ {name:'Food and drink', qs:[
+  {q:'Which spice is harvested by hand from crocus flowers?', o:['Turmeric','Cardamom','Paprika','Saffron'], a:3, n:'Each flower yields just three threads, which is why it costs so much.'},
+  {q:'Marzipan is made mainly from sugar and which nut?', o:['Cashews','Almonds','Pistachios','Hazelnuts'], a:1, n:'The nuts are finely ground and mixed with sugar to form a paste.'},
+  {q:'Which soft drink was created by a pharmacist in Waco, Texas, in 1885?', o:['Root beer','Coca-Cola','Dr Pepper','Pepsi'], a:2, n:'It is a year older than Coca-Cola, which dates from 1886.'},
+  {q:'Which state produces the most maple syrup?', o:['Vermont','New York','Maine','Wisconsin'], a:0, n:'Vermont makes about half of the U.S. supply.'},
+  {q:'Which pasta’s name means “little worms” in Italian?', o:['Linguine','Orecchiette','Farfalle','Vermicelli'], a:3, n:'Linguine are “little tongues,” orecchiette “little ears” and farfalle “butterflies.”'}]},
+ {name:'Sports, business and the world', qs:[
+  {q:'Which is the only country to have played in every men’s soccer World Cup?', o:['Germany','Argentina','Brazil','Italy'], a:2, n:'Brazil has also won it five times.'},
+  {q:'In bowling, what are three strikes in a row called?', o:['A turkey','A hat trick','An eagle','A triple crown'], a:0, n:'A perfect game takes 12 strikes in a row and scores 300.'},
+  {q:'What is the capital of Australia?', o:['Sydney','Canberra','Melbourne','Perth'], a:1, n:'It was purpose-built as a compromise between rivals Sydney and Melbourne.'},
+  {q:'Which company started out as Blue Ribbon Sports?', o:['Adidas','Reebok','Under Armour','Nike'], a:3, n:'It was founded in Oregon in 1964 and took the name Nike in 1971.'},
+  {q:'Which language has the most native speakers?', o:['English','Mandarin Chinese','Spanish','Hindi'], a:1, n:'English has the most speakers overall once second-language speakers are counted.'}]}
+];
+const tie = {q:'Tiebreaker: how many steps do runners climb in the race up to the Empire State Building’s 86th-floor observatory?', ans:'1,576', n:'Closest guess wins.'};
+
+const all = rounds.flatMap((r,i)=>r.qs.map(q=>({...q,r:i})));
+const N = all.length, L = 'ABCD', app = document.getElementById('app');
+let s = {view:'home', i:0, picks:[], shown:false}, timer;
+
+const sign = `<svg viewBox="0 0 400 440" role="img" aria-label="A hanging pub sign with a stylized orange W on a blue background">
+<path d="M20 34h360" stroke="#06223f" stroke-width="14" stroke-linecap="round"/>
+<path d="M120 38v42M280 38v42" stroke="#06223f" stroke-width="6"/>
+<path d="M60 92q140-34 280 0v250q0 74-140 92Q60 416 60 342z" fill="#073b73" transform="translate(9 6)"/>
+<path d="M60 92q140-34 280 0v250q0 74-140 92Q60 416 60 342z" fill="#fff"/>
+<path d="M74 104q126-28 252 0v236q0 62-126 79Q74 402 74 340z" fill="#0b5cad"/>
+<g fill="none" stroke="#ff9a1f" stroke-width="27" stroke-linecap="round" stroke-linejoin="round"><path d="M112 222l40 112 48-98 48 98 40-112"/><path d="M134 178q66-56 132 0"/></g></svg>`;
+
+const right = () => all.filter((q,i)=>s.picks[i]===q.a).length;
+const head = () => `<div class="top"><span>${rounds[all[s.i].r].name}</span><span>${s.i+1} of ${N}</span></div><div class="bar"><i style="width:${(s.i+1)/N*100}%"></i></div>`;
+const opts = (q,open,pick,live) => `<div class="opts">${q.o.map((o,k)=>{
+  const c = open ? (k===q.a?'right':k===pick?'wrong':'') : '';
+  const t = c==='right'?'Correct':c==='wrong'?'Your pick':'';
+  const inner = `<b>${L[k]}</b><span>${o}</span>${t&&`<em>${t}</em>`}`;
+  return live ? `<button class="opt ${c}" data-pick="${k}" ${open?'disabled':''}>${inner}</button>`
+              : `<button class="opt ${c}" disabled>${inner}</button>`;}).join('')}</div>`;
+
+const views = {
+ home:()=>`<div class="home"><div><h1 tabindex="-1">Office pub quiz</h1><p>25 questions in five rounds. Play on your own for a score, or host it for a room on a big screen.</p>
+  <div class="row"><button id="solo">Play on my own</button><button id="host" class="alt">Host for a group</button></div></div>${sign}</div>`,
+ solo:()=>{const q=all[s.i],p=s.picks[s.i],open=p!==undefined;
+  return head()+`<section class="card"><h2 tabindex="-1">${q.q}</h2>${opts(q,open,p,true)}<p class="note" aria-live="polite">${open?`<strong>${p===q.a?'Correct.':`The answer is ${q.o[q.a]}.`}</strong> ${q.n}`:''}</p></section>
+  <div class="row foot"><span>Score: ${right()}</span>${open?`<button id="next">${s.i<N-1?'Next question':'See my score'}</button>`:''}</div>`;},
+ host:()=>{
+  if(s.i>=N) return `<section class="card host"><h2 tabindex="-1">${tie.q}</h2><p class="note" aria-live="polite">${s.shown?`<span class="score">${tie.ans}</span>`:tie.n}</p></section>
+  <div class="row foot"><button id="back" class="alt">Back</button><div class="row"><button id="quit" class="alt">Finish</button>${s.shown?'':'<button id="reveal">Reveal answer</button>'}</div></div>`;
+  const q=all[s.i];
+  return head()+`<section class="card host"><h2 tabindex="-1">${q.q}</h2>${opts(q,s.shown,-1,false)}<p class="note" aria-live="polite">${s.shown?q.n:''}</p></section>
+  <div class="row foot"><div class="row"><button id="back" class="alt">${s.i?'Back':'Exit'}</button><button id="time" class="alt">30-second timer</button><span id="clock"></span></div>
+  <button id="${s.shown?'next':'reveal'}">${s.shown?(s.i<N-1?'Next question':'Tiebreaker'):'Reveal answer'}</button></div>`;},
+ end:()=>{const t=right(),m=all.map((q,i)=>({...q,p:s.picks[i]})).filter(q=>q.p!==q.a);
+  return `<section class="card"><h2 tabindex="-1">Your final score</h2><div class="score">${t}/${N}</div>
+  <div class="rounds">${rounds.map((r,i)=>{const n=all.filter((q,k)=>q.r===i&&s.picks[k]===q.a).length;return `<div><span><span>${r.name}</span><span>${n}/5</span></span><div class="bar"><i style="width:${n*20}%"></i></div></div>`}).join('')}</div>
+  <div class="row"><button id="copy">Copy my score</button><button id="quit" class="alt">Start over</button></div></section>
+  ${m.length?`<section class="card" style="margin-top:32px"><h2 style="margin-bottom:18px">The ones you missed</h2>${m.map(q=>`<div class="miss"><h3>${q.q}</h3><p>You said ${q.o[q.p]}. The answer is <strong>${q.o[q.a]}</strong>.</p></div>`).join('')}</section>`:''}`;}
+};
+const draw = focus => {clearInterval(timer); app.innerHTML = views[s.view](); if(focus){app.querySelector('[tabindex="-1"]')?.focus({preventScroll:true}); scrollTo(0,0);}};
+const go = v => {s={view:v,i:0,picks:[],shown:false}; draw(true);};
+const pick = k => {if(s.picks[s.i]===undefined){s.picks[s.i]=k; draw(); document.getElementById('next').focus({preventScroll:true});}};
+const acts = {
+ solo:()=>go('solo'), host:()=>go('host'), quit:()=>go('home'),
+ next:()=>{if(s.view==='solo'&&s.i===N-1) s.view='end'; else s.i++; s.shown=false; draw(true);},
+ back:()=>{if(!s.i) return go('home'); s.i--; s.shown=false; draw(true);},
+ reveal:()=>{s.shown=true; draw(); (document.getElementById('next')||document.getElementById('quit')).focus({preventScroll:true});},
+ time:()=>{clearInterval(timer); const end=Date.now()+30000, c=document.getElementById('clock');
+  const tick=()=>{const l=Math.max(0,Math.ceil((end-Date.now())/1000)); c.textContent=l||'Time!'; if(!l) clearInterval(timer);}; tick(); timer=setInterval(tick,250);},
+ copy:async()=>{const b=document.getElementById('copy'),t=`I scored ${right()}/${N} on the office pub quiz.`;
+  try{await navigator.clipboard.writeText(t); b.textContent='Copied';}catch{b.textContent=t;}}
+};
+app.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b||b.disabled) return; b.dataset.pick!==undefined?pick(+b.dataset.pick):acts[b.id]?.();});
+addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+ const k=e.key.toUpperCase(), n='1234'.includes(k)?'1234'.indexOf(k):L.indexOf(k);
+ if(s.view==='solo'&&k.length===1&&n>=0) pick(n);
+ if(s.view==='host'&&e.key==='ArrowRight') (document.getElementById('reveal')||document.getElementById('next'))?.click();
+ if(s.view==='host'&&e.key==='ArrowLeft') acts.back();
+});
+const hot = window.claude?.hot;
+hot?.snapshot?.(()=>s);
+const start = d => {if(d?.view&&views[d.view]) s=d; draw();};
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
